@@ -3,7 +3,7 @@ Practical lab for detecting brute-force attacks via SSH and log auditing
 
 ## Author
 - **Name:** Nacho
-- **Professional Focus:** Cybersecurity Analyst | Technical Auditing
+- **Professional Focus:** Cybersecurity Analysis | Technical Auditing
 - **Certifications:** Cisco Certified Support Technician (CCST) 100-160
 
 ---
