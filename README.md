@@ -52,3 +52,34 @@ Looking at the 15 lines generated inside my server (`pcnacho`), I can verify the
 To prevent people from trying to guess passwords on this server, the best security practices are:
 * **Turn off password logins:** Edit `/etc/ssh/sshd_config` and set `PasswordAuthentication no`. This forces the use of secure SSH keys.
 * **Install Fail2Ban:** This tool will automatically block any IP address after 3 or 5 failed connection attempts, preventing manual or automated spamming.
+
+---
+
+## Phase 2: Active Mitigation with Fail2Ban
+
+Following the initial analysis, a proactive defense strategy was implemented by deploying Fail2Ban to dynamically mitigate brute-force threats at the firewall level.
+
+### Security Policy Configuration (`jail.local`)
+A strict security profile was established for the `sshd` service:
+* **`maxretry = 3`**: Maximum number of failed authentication attempts permitted before action is taken.
+* **`findtime = 5m`**: The time window monitored for consecutive failures.
+* **`bantime = 10m`**: The duration for which an offending IP address is isolated at the firewall level.
+
+### External Simulation and Response
+To validate the configuration, the brute-force script was executed from an external host (the host machine), ensuring the system did not trigger its default internal bypass rule (`ignoreself`).
+
+1. **Detection and Correlation:** Fail2Ban successfully parsed the sequential `Failed password` lines generated in `/var/log/auth.log`.
+2. **Automated Blocking:** Upon reaching the 3rd failed attempt, the host IP was dynamically dropped by the firewall. The control command `sudo fail2ban-client status sshd` confirmed the active mitigation:
+   * `Currently banned: 1`
+   * `Total banned: 1`
+3. **Audit Verification:** The containment event was verified within the tool's dedicated log file (`/var/log/fail2ban.log`), showing the explicit ban notice for the external IP.
+
+<img width="1403" height="590" alt="fail2ban" src="https://github.com/user-attachments/assets/cd8ac418-46fc-4dbe-87d4-6843b3a6aac0" />
+
+### Incident Response (Manual Unban)
+The procedure for managing false positives or authorized user lockouts was validated using the Fail2Ban client command:
+
+```bash
+sudo fail2ban-client set sshd unbanip <BANNED_IP>
+```
+Result: Connectivity was immediately restored, and the system telemetry returned the `Currently banned` counter back to 0
